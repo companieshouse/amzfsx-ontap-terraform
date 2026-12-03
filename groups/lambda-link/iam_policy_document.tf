@@ -16,7 +16,7 @@ resource "aws_iam_role_policy" "LambdaPolicy" {
           "lambda:UpdateFunctionCode",
           "lambda:UpdateFunctionConfiguration"
         ]
-        Resource = "*"
+        Resource = aws_lambda_function.lambda_function.arn
       }
     ]
   })
