@@ -10,25 +10,31 @@ resource "aws_lambda_function" "lambda_function" {
 
   package_type = "Image"
   timeout      = 10
+  kms_key_arn  = "arn:aws:kms:${var.aws_region}:052582346341:key/mrk-93bafd90d9eb47f2bf8ee83aa2f7dd9f"
 
 }
 
-resource "aws_lambda_permission" "invoke_permission" {
-  function_name = aws_lambda_function.lambda_function.function_name
-  action        = "lambda:InvokeFunction"
-  principal     = "arn:aws:iam::052582346341:root"
-}
-
-resource "aws_lambda_permission" "get_function_permission" {
-  function_name = aws_lambda_function.lambda_function.function_name
-  action        = "lambda:GetFunction"
-  principal     = "arn:aws:iam::052582346341:root"
-}
-
-resource "aws_lambda_permission" "update_function_code_permission" {
-  function_name = aws_lambda_function.lambda_function.function_name
-  action        = "lambda:UpdateFunctionCode"
-  principal     = "arn:aws:iam::052582346341:root"
+resource "aws_lambda_resource_policy" "lambda_resource_policy" {
+  resource_arn = aws_lambda_function.lambda_function.arn
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "WorkloadFactoryAccess"
+        Effect    = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::052582346341:user/proxy-forwarder"
+        }
+        Action = [
+          "lambda:InvokeFunction",
+          "lambda:GetFunction",
+          "lambda:UpdateFunctionCode",
+          "lambda:GetFunctionConfiguration"
+        ]
+        Resource = aws_lambda_function.lambda_function.arn
+      }
+    ]
+  })
 }
 
 output "lambda_function_arn" {
