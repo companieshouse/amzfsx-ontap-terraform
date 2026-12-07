@@ -111,3 +111,8 @@ variable "monitoring" {
   description = "Enable CloudWatch monitoring and SNS notifications for the FSx filesystem."
   default     = false
 }
+variable "iscsi_enabled" {
+  type        = bool
+  description = "Boolean to enable/disable ISCSI client access"
+  default     = false
+}
