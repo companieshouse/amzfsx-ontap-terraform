@@ -121,7 +121,32 @@ resource "aws_cloudwatch_metric_alarm" "fsx_disk_iops_utilization" {
   treat_missing_data  = "notBreaching"
 }
 
-#resource "aws_cloudwatch_dashboard" "fsx" {
+
+resource "aws_cloudwatch_metric_alarm" "fsx_capacity_data_vol" {
+  for_each = {
+    for vol in aws_fsx_ontap_volume.chips_oltp_g2_data_vol :
+    vol.name => vol
+  }
+
+  alarm_name          = "FSX-Storage-Utilisation-85%-${each.value.name}"
+  alarm_description   = "Alarm when FSX capacity utilisation goes above 85%"
+  namespace           = "AWS/FSx"
+  metric_name         = "StorageCapacityUtilization"
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 3
+  threshold           = 85
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  alarm_actions       = [aws_sns_topic.chips_oltp_g2_fsx[0].arn]
+  ok_actions          = [aws_sns_topic.chips_oltp_g2_fsx[0].arn]
+
+  dimensions = {
+    VolumeId = each.value.volume_id
+  }
+  depends_on = [ aws_fsx_ontap_volume.chips_oltp_g2_data_vol ]
+}
+
+# resource "aws_cloudwatch_dashboard" "fsx" {
 #  count = var.monitoring ? 1 : 0
 #  dashboard_name = "${local.common_resource_name}-dashboard"
 #  dashboard_body = jsonencode({
