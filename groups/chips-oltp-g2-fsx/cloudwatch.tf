@@ -141,7 +141,8 @@ resource "aws_cloudwatch_metric_alarm" "fsx_capacity_data_vol" {
   ok_actions          = [aws_sns_topic.chips_oltp_g2_fsx[0].arn]
 
   dimensions = {
-    VolumeId = each.value.volume_id
+    FileSystemId = each.value.file_system_id
+    VolumeId = each.value.id
   }
   depends_on = [ aws_fsx_ontap_volume.chips_oltp_g2_data_vol ]
 }
